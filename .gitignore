@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+.aws/
+.ssh/
+*.key
+*.pem
+node_modules/

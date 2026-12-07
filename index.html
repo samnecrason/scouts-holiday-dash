@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scout's Holiday Dash</title>
+  <style>
+    :root {
+      background: #fff7e6;
+      color: #38231e;
+      font-family: system-ui, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: 0;
+      padding: 1rem;
+    }
+
+    main {
+      width: min(100%, 28rem);
+      padding: clamp(1.5rem, 7vw, 3rem);
+      border: 2px solid #a81e35;
+      border-radius: 1.5rem;
+      background: #fffdf7;
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: #a81e35;
+      font-family: Georgia, serif;
+      font-size: clamp(2rem, 8vw, 3.25rem);
+      line-height: 1.1;
+    }
+
+    button {
+      width: 100%;
+      min-height: 48px;
+      padding: 0.75rem 1.25rem;
+      border: 0;
+      border-radius: 0.75rem;
+      background: #a81e35;
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      background: #80152a;
+    }
+
+    button:focus-visible {
+      outline: 3px solid #80152a;
+      outline-offset: 4px;
+    }
+
+    output {
+      display: block;
+      margin-top: 1rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Scout's Holiday Dash</h1>
+    <p>Hello World!</p>
+    <button id="tap-button" type="button">Tap me</button>
+    <output id="tap-count" for="tap-button">Taps: 0</output>
+  </main>
+
+  <script>
+    const tapButton = document.querySelector('#tap-button');
+    const tapCount = document.querySelector('#tap-count');
+    let taps = 0;
+
+    tapButton.addEventListener('click', () => {
+      taps += 1;
+      tapCount.textContent = `Taps: ${taps}`;
+    });
+  </script>
+</body>
+</html>
