@@ -6,14 +6,13 @@
   <title>Scout's Holiday Dash</title>
   <style>
     :root {
+      color-scheme: light;
       background: #fff7e6;
       color: #38231e;
       font-family: system-ui, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       display: grid;
@@ -21,74 +20,136 @@
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0;
-      padding: 1rem;
+      padding: 0.75rem;
     }
 
     main {
-      width: min(100%, 28rem);
-      padding: clamp(1.5rem, 7vw, 3rem);
-      border: 2px solid #a81e35;
-      border-radius: 1.5rem;
-      background: #fffdf7;
-      text-align: center;
+      width: min(100%, 25rem);
+      width: min(100%, 25rem, max(14rem, calc((100dvh - 6.5rem) * 0.6)));
     }
 
     h1 {
-      margin: 0;
+      margin: 0 0 0.65rem;
       color: #a81e35;
-      font-family: Georgia, serif;
-      font-size: clamp(2rem, 8vw, 3.25rem);
-      line-height: 1.1;
+      font: 700 clamp(1.25rem, 5vw, 2rem)/1.05 Georgia, serif;
+      text-align: center;
     }
 
-    button {
+    #stage {
+      position: relative;
       width: 100%;
+      aspect-ratio: 3 / 5;
+      overflow: hidden;
+      border-radius: 1.1rem;
+      background: #e9f2ec;
+      box-shadow: 0 0 0 1px #b5cbbf;
+      touch-action: none;
+      user-select: none;
+    }
+
+    #stage canvas { display: block; }
+
+    .hud {
+      position: absolute;
+      z-index: 1;
+      inset: 0.75rem 0.75rem auto;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: #193b33;
+      font-size: 0.9rem;
+      font-weight: 750;
+      pointer-events: none;
+    }
+
+    progress {
+      flex: 1;
+      min-width: 0;
+      height: 0.45rem;
+      accent-color: #28715a;
+    }
+
+    #overlay {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      padding: 1rem;
+      background: rgb(233 242 236 / 62%);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    #overlay[hidden] { display: none; }
+
+    #message {
+      width: min(14rem, 100%);
+      margin: 0;
+      padding: 0.65rem 1rem;
+      border-radius: 0.75rem;
+      background: #fffdf7;
+      font-weight: 700;
+    }
+
+    #message:empty { display: none; }
+
+    button {
+      justify-self: center;
+      min-width: 8rem;
       min-height: 48px;
-      padding: 0.75rem 1.25rem;
+      padding: 0.65rem 1.4rem;
       border: 0;
       border-radius: 0.75rem;
       background: #a81e35;
-      color: #fff;
+      color: white;
       font: inherit;
-      font-weight: 700;
+      font-weight: 750;
       cursor: pointer;
-      touch-action: manipulation;
+      pointer-events: auto;
     }
 
-    button:active {
-      background: #80152a;
-    }
+    button:disabled { opacity: 0.75; }
 
-    button:focus-visible {
-      outline: 3px solid #80152a;
+    button:focus-visible, #stage:focus-visible {
+      outline: 3px solid #28715a;
       outline-offset: 4px;
     }
 
-    output {
-      display: block;
-      margin-top: 1rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
+    #controls {
+      margin: 0.65rem 0 0;
+      color: #533e37;
+      font-size: 0.875rem;
+      text-align: center;
+    }
+
+    .keyboard-controls { display: none; }
+
+    @media (pointer: fine) {
+      .touch-controls { display: none; }
+      .keyboard-controls { display: inline; }
     }
   </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/phaser@3.90.0/dist/phaser.min.js"></script>
+  <script defer src="game.js"></script>
 </head>
 <body>
   <main>
     <h1>Scout's Holiday Dash</h1>
-    <p>Hello World!</p>
-    <button id="tap-button" type="button">Tap me</button>
-    <output id="tap-count" for="tap-button">Taps: 0</output>
+    <div id="stage" tabindex="0" aria-label="Candy cane race" aria-describedby="controls">
+      <div class="hud">
+        <span id="level">Level 1</span>
+        <progress id="progress" max="100" value="0" aria-label="Scout's climb"></progress>
+      </div>
+      <div id="overlay">
+        <p id="message" role="status"></p>
+        <button id="start" type="button" disabled>Start</button>
+      </div>
+    </div>
+    <p id="controls">
+      <span class="touch-controls">Swipe to switch sides · Tap to drop a present</span>
+      <span class="keyboard-controls">← → to switch sides · Space to drop a present</span>
+    </p>
   </main>
-
-  <script>
-    const tapButton = document.querySelector('#tap-button');
-    const tapCount = document.querySelector('#tap-count');
-    let taps = 0;
-
-    tapButton.addEventListener('click', () => {
-      taps += 1;
-      tapCount.textContent = `Taps: ${taps}`;
-    });
-  </script>
 </body>
 </html>
