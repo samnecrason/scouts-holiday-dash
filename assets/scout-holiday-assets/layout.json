@@ -1,0 +1,34 @@
+{
+  "card": {
+    "width": 730,
+    "height": 1904,
+    "layers": {
+      "candy-cane.png": {
+        "x": 74,
+        "y": 92,
+        "width": 488,
+        "height": 1735
+      },
+      "scout.png": {
+        "x": 95,
+        "y": 1100,
+        "width": 379,
+        "height": 490
+      },
+      "start-button.png": {
+        "x": 360,
+        "y": 1635,
+        "width": 293,
+        "height": 152
+      }
+    }
+  },
+  "cane": {
+    "hook_width": 576,
+    "hook_height": 520,
+    "tile_width": 145,
+    "tile_height": 737,
+    "shaft_center_x": 64.10033400103733,
+    "placement": "Place hook and shaft at identical x and scale. Begin first shaft tile immediately below hook; repeat without gaps."
+  }
+}

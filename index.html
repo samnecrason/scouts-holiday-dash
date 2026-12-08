@@ -2,71 +2,273 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Scout's Holiday Dash</title>
   <style>
+    @font-face {
+      font-family: "Patrick Hand";
+      src: url("assets/fonts/patrick-hand-regular.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+
     :root {
       color-scheme: light;
       background: #fff7e6;
-      color: #38231e;
-      font-family: system-ui, sans-serif;
+      color: #302923;
+      font-family: "Patrick Hand", cursive;
+      font-weight: 400;
+      font-synthesis: none;
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
+      --top: max(0.75rem, env(safe-area-inset-top));
+      --bottom: max(0.75rem, env(safe-area-inset-bottom));
+      --available-height: calc(100vh - var(--top) - var(--bottom));
       display: grid;
       place-items: center;
       min-height: 100vh;
       min-height: 100dvh;
       margin: 0;
-      padding: 0.75rem;
+      padding: var(--top) max(0.75rem, env(safe-area-inset-right))
+        var(--bottom) max(0.75rem, env(safe-area-inset-left));
+    }
+
+    body:has(#start:enabled) { cursor: pointer; }
+    body.taking-off main { overflow: clip; }
+
+    @supports (height: 100dvh) {
+      body { --available-height: calc(100dvh - var(--top) - var(--bottom)); }
     }
 
     main {
-      width: min(100%, 25rem);
-      width: min(100%, 25rem, max(14rem, calc((100dvh - 6.5rem) * 0.6)));
+      display: grid;
+      place-items: center;
+      width: 100%;
     }
 
-    h1 {
-      margin: 0 0 0.65rem;
-      color: #a81e35;
-      font: 700 clamp(1.25rem, 5vw, 2rem)/1.05 Georgia, serif;
-      text-align: center;
+    #card, #race { grid-area: 1 / 1; }
+
+    #card {
+      --reveal-delay: 0.18s;
+      --reveal-duration: 1.5s;
+      --greeting-slide: 52%;
+      --scout-slide: 68%;
+      --button-pulse-scale: 1.12;
+      position: relative;
+      z-index: 1;
+      width: min(100%, 19rem, calc(var(--available-height) * 730 / 1904));
+      aspect-ratio: 730 / 1904;
     }
+
+    #card[data-taking-off] { pointer-events: none; }
+    #card:not([data-art-ready]) .landing-motion,
+    #card[data-taking-off] .landing-motion { animation-play-state: paused; }
+
+    #card::before, #stage::before {
+      position: absolute;
+      inset: 0;
+      background: #f8edda url("assets/scout-holiday-assets/paper-texture.png") center / cover no-repeat;
+      pointer-events: none;
+      content: "";
+    }
+
+    #card::before { opacity: var(--card-paper-opacity, 1); }
+    #stage::before { opacity: var(--paper-opacity, 1); }
+
+    #card-lettering {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      transform: translateY(var(--card-fall, 0px));
+      opacity: var(--card-copy-opacity, 1);
+    }
+
+    #card img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    #card-lettering img {
+      position: absolute;
+      inset: 0;
+    }
+
+    #card-borders {
+      mask-image: linear-gradient(#000 0 4%, transparent 4% 96%, #000 96%);
+      animation: landing-fade 0.7s ease-out var(--reveal-delay) both;
+    }
+
+    #card-greeting {
+      clip-path: inset(20% 0 45%);
+      animation: landing-greeting var(--reveal-duration) cubic-bezier(0.18, 0.7, 0.3, 1) var(--reveal-delay) both;
+    }
+
+    #card-signature {
+      clip-path: inset(65% 0 10%);
+      animation: landing-fade 0.65s ease-out calc(var(--reveal-delay) + var(--reveal-duration) - 0.65s) both;
+    }
+
+    /* Layer positions are percentages of the original 730 × 1904 composition. */
+    #card-cane {
+      position: absolute;
+      left: 10.137%;
+      top: 4.832%;
+      width: 66.849%;
+    }
+
+    #card-scout {
+      position: absolute;
+      left: 13.014%;
+      top: 57.773%;
+      width: 51.918%;
+      transform-origin: 12% 62%;
+      animation: landing-fade 0.45s ease-out var(--reveal-delay) both;
+    }
+
+    #card[data-taking-off] #card-scout { animation: none; }
+
+    #card-scout img {
+      animation: landing-climb var(--reveal-duration) cubic-bezier(0.18, 0.7, 0.3, 1) var(--reveal-delay) both;
+    }
+
+    #start {
+      position: absolute;
+      left: 69.384%;
+      top: 89.863%;
+      transform: translate(-50%, calc(-50% + var(--card-fall, 0px)));
+      opacity: var(--card-copy-opacity, 1);
+      display: grid;
+      place-items: center;
+      width: 49%;
+      min-width: 48px;
+      min-height: 56px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #start:disabled { cursor: wait; }
+
+    #start img {
+      --button-delay: calc(var(--reveal-delay) + var(--reveal-duration));
+      --button-entrance-duration: 0.27s;
+      --button-pulse-duration: 1.4s;
+      animation:
+        landing-button-enter var(--button-entrance-duration) ease-out var(--button-delay) both,
+        landing-button-pulse var(--button-pulse-duration) ease-in-out
+          calc(var(--button-delay) + var(--button-entrance-duration)) infinite;
+    }
+
+    #start:focus-visible img { animation: landing-button-pulse var(--button-pulse-duration) ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      #card {
+        --greeting-slide: 20%;
+        --scout-slide: 32%;
+        --button-pulse-scale: 1.05;
+      }
+    }
+
+    @keyframes landing-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes landing-greeting {
+      from { opacity: 0; transform: translateX(var(--greeting-slide)); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes landing-climb {
+      from { transform: translateY(var(--scout-slide)); }
+      to { transform: translateY(0); }
+    }
+
+    @keyframes landing-button-enter {
+      from { opacity: 0; transform: translateY(10%); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes landing-button-pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(var(--button-pulse-scale)); }
+    }
+
+    #load-message {
+      position: absolute;
+      inset: auto 0.25rem 0.25rem;
+      margin: 0;
+      text-align: center;
+      font-size: 1rem;
+    }
+
+    #load-message:not(:empty) {
+      padding: 0.25rem;
+      background: #fff7e6;
+    }
+
+    #race {
+      width: min(100%, 25rem, max(10rem, calc(var(--available-height) * 0.6)));
+      isolation: isolate;
+    }
+
+    #race[aria-hidden="true"] { visibility: hidden; }
+    #race:not([data-started]) .hud { visibility: hidden; }
 
     #stage {
       position: relative;
+      container-type: inline-size;
       width: 100%;
       aspect-ratio: 3 / 5;
       overflow: hidden;
-      border-radius: 1.1rem;
-      background: #e9f2ec;
-      box-shadow: 0 0 0 1px #b5cbbf;
       touch-action: none;
       user-select: none;
     }
 
-    #stage canvas { display: block; }
+    #stage canvas {
+      position: relative;
+      display: block;
+    }
 
     .hud {
       position: absolute;
       z-index: 1;
-      inset: 0.75rem 0.75rem auto;
+      inset: 0.65rem 0.75rem auto;
       display: flex;
       align-items: center;
       gap: 0.65rem;
-      color: #193b33;
-      font-size: 0.9rem;
-      font-weight: 750;
+      font-size: 1.125rem;
       pointer-events: none;
     }
 
     progress {
       flex: 1;
       min-width: 0;
-      height: 0.45rem;
-      accent-color: #28715a;
+      height: 0.4rem;
+      accent-color: #a2293a;
+    }
+
+    #tutorial {
+      position: absolute;
+      z-index: 1;
+      inset: auto 0.5rem 12%;
+      width: fit-content;
+      margin: 0 auto;
+      padding: 0.25em 0.5em;
+      color: #302923;
+      background: #fff7e6;
+      border-radius: 0.55rem;
+      font-size: clamp(1.375rem, 11cqi, 2.75rem);
+      line-height: 1.05;
+      text-align: center;
+      pointer-events: none;
     }
 
     #overlay {
@@ -74,53 +276,70 @@
       z-index: 2;
       inset: 0;
       display: grid;
-      place-content: center;
-      padding: 1rem;
-      background: rgb(233 242 236 / 62%);
+      align-content: center;
+      justify-items: center;
+      gap: 0.35rem;
       text-align: center;
       pointer-events: none;
     }
 
-    #overlay[hidden] { display: none; }
+    #overlay[data-won] { inset: 42% 0 0; }
 
-    #message {
-      width: min(14rem, 100%);
-      margin: 0;
-      padding: 0.65rem 1rem;
-      border-radius: 0.75rem;
-      background: #fffdf7;
-      font-weight: 700;
+    @media (prefers-reduced-motion: no-preference) {
+      #tutorial { animation: tutorial-enter 0.24s ease-out both; }
+      #overlay[data-won] { animation: victory-pop 0.26s ease-out both; }
     }
 
-    #message:empty { display: none; }
+    @keyframes tutorial-enter {
+      from { opacity: 0; transform: translateY(0.75rem); }
+      to { opacity: 1; transform: translateY(0); }
+    }
 
-    button {
-      justify-self: center;
-      min-width: 8rem;
+    @keyframes victory-pop {
+      from { opacity: 0; transform: translateY(0.5rem) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    #overlay img {
+      display: block;
+      width: min(78%, 16rem);
+      height: auto;
+    }
+
+    #next-level {
       min-height: 48px;
-      padding: 0.65rem 1.4rem;
-      border: 0;
-      border-radius: 0.75rem;
-      background: #a81e35;
-      color: white;
+      padding: 0.125rem 1rem;
+      border: 2px solid #a2293a;
+      border-radius: 0.6rem;
+      background: #fff7e6;
+      color: inherit;
       font: inherit;
-      font-weight: 750;
+      font-size: 1.65rem;
       cursor: pointer;
       pointer-events: auto;
     }
 
-    button:disabled { opacity: 0.75; }
-
-    button:focus-visible, #stage:focus-visible {
-      outline: 3px solid #28715a;
-      outline-offset: 4px;
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
-    #controls {
-      margin: 0.65rem 0 0;
-      color: #533e37;
-      font-size: 0.875rem;
-      text-align: center;
+    #start:focus-visible, #next-level:focus-visible {
+      outline: 2px solid #225744;
+      outline-offset: 3px;
+    }
+
+    #stage:focus { outline: none; }
+
+    #stage:focus-visible #level {
+      text-decoration: underline;
+      text-decoration-color: #225744;
+      text-underline-offset: 0.18em;
     }
 
     .keyboard-controls { display: none; }
@@ -134,22 +353,52 @@
   <script defer src="game.js"></script>
 </head>
 <body>
-  <main>
-    <h1>Scout's Holiday Dash</h1>
-    <div id="stage" tabindex="0" aria-label="Candy cane race" aria-describedby="controls">
-      <div class="hud">
-        <span id="level">Level 1</span>
-        <progress id="progress" max="100" value="0" aria-label="Scout's climb"></progress>
+  <main aria-label="Scout's Holiday Dash">
+    <div id="card">
+      <div id="card-lettering" role="img" aria-label="Happy Holidays from the Necrasons.">
+        <img id="card-borders" class="landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
+          width="730" height="1904" alt="" fetchpriority="high">
+        <img id="card-greeting" class="landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
+          width="730" height="1904" alt="">
+        <img id="card-signature" class="landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
+          width="730" height="1904" alt="">
       </div>
-      <div id="overlay">
-        <p id="message" role="status"></p>
-        <button id="start" type="button" disabled>Start</button>
+      <div id="card-cane">
+        <img src="assets/scout-holiday-assets/candy-cane.png" width="596" height="2117" alt="">
+      </div>
+      <div id="card-scout" class="landing-motion">
+        <img class="landing-motion" src="assets/scout-holiday-assets/scout.png" width="723" height="935" alt="">
+      </div>
+      <button id="start" type="button" aria-label="Tap to Run" disabled>
+        <img class="landing-motion" src="assets/scout-holiday-assets/start-button.png" width="614" height="318" alt="">
+      </button>
+      <p id="load-message" role="status"></p>
+    </div>
+    <div id="race" aria-hidden="true">
+      <div id="stage" tabindex="0" aria-label="Candy cane race">
+        <div class="hud">
+          <span id="level">Practice</span>
+          <progress id="progress" max="100" value="0" aria-label="Scout's climb" hidden></progress>
+        </div>
+        <p id="tutorial" role="status" hidden>
+          <span class="touch-controls"></span>
+          <span class="keyboard-controls"></span>
+        </p>
+        <div id="overlay" hidden>
+          <img id="victory" src="assets/scout-holiday-assets/victory-dialogue.png"
+            width="767" height="343" alt="" fetchpriority="low" hidden>
+          <img id="defeat" src="assets/scout-holiday-assets/defeat-dialogue.png"
+            width="543" height="326" alt="" fetchpriority="low" hidden>
+          <button id="next-level" type="button" hidden>Next level</button>
+        </div>
+        <p id="outcome" class="visually-hidden" role="status"></p>
       </div>
     </div>
-    <p id="controls">
-      <span class="touch-controls">Swipe to switch sides · Tap to drop a present</span>
-      <span class="keyboard-controls">← → to switch sides · Space to drop a present</span>
-    </p>
   </main>
+  <script>
+    const landingCard = document.querySelector('#card');
+    const landingArt = Array.from(landingCard.querySelectorAll('img'), (art) => art.decode());
+    Promise.allSettled(landingArt).then(() => landingCard.setAttribute('data-art-ready', ''));
+  </script>
 </body>
 </html>
