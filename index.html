@@ -46,23 +46,27 @@
     }
 
     main {
+      --surface-aspect: 3 / 5;
       display: grid;
       place-items: center;
       width: 100%;
     }
 
-    #card, #race { grid-area: 1 / 1; }
+    #card, #race {
+      grid-area: 1 / 1;
+      width: min(100%, 25rem, calc(var(--available-height) * var(--surface-aspect)));
+    }
+
+    #card, #stage { aspect-ratio: var(--surface-aspect); }
 
     #card {
       --reveal-delay: 0.18s;
       --reveal-duration: 1.5s;
       --greeting-slide: 52%;
-      --scout-slide: 68%;
+      --scout-slide: 48%;
       --button-pulse-scale: 1.12;
       position: relative;
       z-index: 1;
-      width: min(100%, 19rem, calc(var(--available-height) * 730 / 1904));
-      aspect-ratio: 730 / 1904;
     }
 
     #card[data-taking-off] { pointer-events: none; }
@@ -88,45 +92,58 @@
       opacity: var(--card-copy-opacity, 1);
     }
 
-    #card img {
+    #card :where(img) {
       display: block;
       width: 100%;
       height: auto;
     }
 
-    #card-lettering img {
-      position: absolute;
-      inset: 0;
-    }
+    /* Position each section of the original lettering at its natural proportions. */
+    #card-lettering img { position: absolute; }
 
-    #card-borders {
-      mask-image: linear-gradient(#000 0 4%, transparent 4% 96%, #000 96%);
+    .card-border {
+      left: 0;
       animation: landing-fade 0.7s ease-out var(--reveal-delay) both;
     }
 
+    #card-border-top {
+      top: 0;
+      clip-path: inset(0 0 96%);
+    }
+
+    #card-border-bottom {
+      bottom: 0;
+      clip-path: inset(96% 0 0);
+    }
+
     #card-greeting {
-      clip-path: inset(20% 0 45%);
+      left: -9%;
+      top: -22%;
+      width: 108%;
+      clip-path: inset(20% 0 45% 24%);
       animation: landing-greeting var(--reveal-duration) cubic-bezier(0.18, 0.7, 0.3, 1) var(--reveal-delay) both;
     }
 
     #card-signature {
+      left: 23%;
+      top: -25%;
+      width: 76%;
       clip-path: inset(65% 0 10%);
       animation: landing-fade 0.65s ease-out calc(var(--reveal-delay) + var(--reveal-duration) - 0.65s) both;
     }
 
-    /* Layer positions are percentages of the original 730 × 1904 composition. */
     #card-cane {
       position: absolute;
-      left: 10.137%;
-      top: 4.832%;
-      width: 66.849%;
+      left: 8%;
+      top: 6%;
+      width: 42%;
     }
 
     #card-scout {
       position: absolute;
-      left: 13.014%;
-      top: 57.773%;
-      width: 51.918%;
+      left: 9.5%;
+      top: 60%;
+      width: 35%;
       transform-origin: 12% 62%;
       animation: landing-fade 0.45s ease-out var(--reveal-delay) both;
     }
@@ -139,13 +156,13 @@
 
     #start {
       position: absolute;
-      left: 69.384%;
-      top: 89.863%;
+      left: 72%;
+      top: 83%;
       transform: translate(-50%, calc(-50% + var(--card-fall, 0px)));
       opacity: var(--card-copy-opacity, 1);
       display: grid;
       place-items: center;
-      width: 49%;
+      width: 43%;
       min-width: 48px;
       min-height: 56px;
       padding: 0;
@@ -214,10 +231,7 @@
       background: #fff7e6;
     }
 
-    #race {
-      width: min(100%, 25rem, max(10rem, calc(var(--available-height) * 0.6)));
-      isolation: isolate;
-    }
+    #race { isolation: isolate; }
 
     #race[aria-hidden="true"] { visibility: hidden; }
     #race:not([data-started]) .hud { visibility: hidden; }
@@ -226,7 +240,6 @@
       position: relative;
       container-type: inline-size;
       width: 100%;
-      aspect-ratio: 3 / 5;
       overflow: hidden;
       touch-action: none;
       user-select: none;
@@ -356,8 +369,10 @@
   <main aria-label="Scout's Holiday Dash">
     <div id="card">
       <div id="card-lettering" role="img" aria-label="Happy Holidays from the Necrasons.">
-        <img id="card-borders" class="landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
+        <img id="card-border-top" class="card-border landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
           width="730" height="1904" alt="" fetchpriority="high">
+        <img id="card-border-bottom" class="card-border landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
+          width="730" height="1904" alt="">
         <img id="card-greeting" class="landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
           width="730" height="1904" alt="">
         <img id="card-signature" class="landing-motion" src="assets/scout-holiday-assets/holiday-card-lettering.png"
